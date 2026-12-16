@@ -20,7 +20,7 @@ const featuredCategories = computed(() => categories.value.filter(category => ca
         <h2>LEGO készletek és modellek egy helyen.</h2>
         <RouterLink to="/kategoriak" class="yellow-button">Fedezd fel kínálatunkat <b>→</b></RouterLink>
       </div>
-      <div class="hero-visual"><div class="hero-glow"></div><div class="hero-car">🏎️</div><div class="hero-blocks">▦ ▦ ▦</div><span class="hero-caption">BUILD YOUR PASSION</span></div>
+      <div class="hero-visual"><div class="hero-glow"></div><div class="hero-car"></div><div class="hero-blocks">▦ ▦ ▦</div><span class="hero-caption">BUILD YOUR PASSION</span></div>
     </section>
 
     <section class="section-block">
