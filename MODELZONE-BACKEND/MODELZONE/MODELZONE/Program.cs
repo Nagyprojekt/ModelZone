@@ -1,28 +1,32 @@
 
-using MODELZONE.Application.Repositories;
+using MODELZONE.Application.Interfaces.Repositories;
 using MODELZONE.Application.Interfaces.Services;
+using MODELZONE.Application.Services;
+using MODELZONE.Domain.Entities;
+using MODELZONE.Infrastructure.Identity;
+using MODELZONE.Infrastructure.Persistence;
+using MODELZONE.Infrastructure.Repositories;
+using MODELZONE.Infrastructure.Services;
+
 using Microsoft.OpenApi;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
-using MODELZONE.Application.Services;
-using MODELZONE.Infrastructure.Identity;
-using MODELZONE.Infrastructure.Persistence;
-using MODELZONE.Infrastructure.Repositories;
-using MODELZONE.Infrastructure.Services;
-using MODELZONE.Application.Interfaces.Repositories;
-using MODELZONE.API;
-using MODELZONE.Domain.Entities;
 using Microsoft.Extensions.FileProviders;
+
+using System.Text;
+using MODELZONE.API;
+using MODELZONE.Application.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Controllers
+var isDevelopment = builder.Environment.IsDevelopment();
+
+// CONTROLLERS
 builder.Services.AddControllers();
 
-// Swagger
+// SWAGGER
 builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(options =>
@@ -44,9 +48,9 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
-// Database connection
-var connectionString = builder.Configuration
-    .GetConnectionString("DefaultConnection")
+// MYSQL DATABASE
+var connectionString =
+    builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(
         "Database connection string is missing."
     );
@@ -58,7 +62,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     )
 );
 
-// ASP.NET Identity
+// ASP.NET IDENTITY
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole<int>>(options =>
     {
@@ -68,7 +72,7 @@ builder.Services
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
 
-// JWT authentication
+// JWT AUTHENTICATION
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("JWT Key is missing.");
 
@@ -77,6 +81,13 @@ var jwtIssuer = builder.Configuration["Jwt:Issuer"]
 
 var jwtAudience = builder.Configuration["Jwt:Audience"]
     ?? throw new InvalidOperationException("JWT Audience is missing.");
+
+if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
+{
+    throw new InvalidOperationException(
+        "JWT Key must contain at least 32 bytes."
+    );
+}
 
 builder.Services
     .AddAuthentication(options =>
@@ -89,42 +100,42 @@ builder.Services
     })
     .AddJwtBearer(options =>
     {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
+        options.TokenValidationParameters =
+            new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
 
-            ValidIssuer = jwtIssuer,
-            ValidAudience = jwtAudience,
+                ValidIssuer = jwtIssuer,
+                ValidAudience = jwtAudience,
 
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(jwtKey)
-            )
-        };
+                IssuerSigningKey = new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(jwtKey)
+                ),
+
+                ClockSkew = TimeSpan.FromMinutes(1)
+            };
     });
 
-// CORS
-var allowedOrigins = builder.Configuration
-    .GetSection("Cors:AllowedOrigins")
-    .Get<string[]>()
-    ?? new[]
-    {
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    };
-
-builder.Services.AddCors(options =>
+// CORS – csak fejlesztői környezetben
+if (isDevelopment)
 {
-    options.AddPolicy("Frontend", policy =>
-        policy
-            .WithOrigins(allowedOrigins)
-            .AllowAnyHeader()
-            .AllowAnyMethod());
-});
+    builder.Services.AddCors(options =>
+    {
+        options.AddPolicy("Frontend", policy =>
+            policy
+                .WithOrigins(
+                    "http://localhost:5173",
+                    "http://127.0.0.1:5173"
+                )
+                .AllowAnyHeader()
+                .AllowAnyMethod());
+    });
+}
 
-// Uploaded images
+// UPLOAD SETTINGS
 var uploadRoot = UploadSettings.GetRootPath(
     builder.Configuration,
     builder.Environment
@@ -134,7 +145,7 @@ Directory.CreateDirectory(
     Path.Combine(uploadRoot, "products")
 );
 
-// Repositories
+// REPOSITORIES
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IBrandRepository, BrandRepository>();
@@ -143,7 +154,7 @@ builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<ICouponRepository, CouponRepository>();
 builder.Services.AddScoped<ISettingsRepository, SettingsRepository>();
 
-// Services
+// SERVICES
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IBrandService, BrandService>();
@@ -156,7 +167,7 @@ builder.Services.AddScoped<IUserAdminService, UserAdminService>();
 
 var app = builder.Build();
 
-// Apply pending database migrations before seeding data
+// DATABASE MIGRATIONS
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider
@@ -165,16 +176,16 @@ using (var scope = app.Services.CreateScope())
     await db.Database.MigrateAsync();
 }
 
-// Create roles and Admin account automatically
+// ADMIN AND ROLE INITIALIZATION
 using (var scope = app.Services.CreateScope())
 {
     var serviceProvider = scope.ServiceProvider;
 
-    var roleManager = serviceProvider
-        .GetRequiredService<RoleManager<IdentityRole<int>>>();
+    var roleManager =
+        serviceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
 
-    var userManager = serviceProvider
-        .GetRequiredService<UserManager<ApplicationUser>>();
+    var userManager =
+        serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
     string[] roles = { "Admin", "User" };
 
@@ -190,34 +201,33 @@ using (var scope = app.Services.CreateScope())
             {
                 throw new InvalidOperationException(
                     $"Could not create role {role}: " +
-                    string.Join(", ", result.Errors.Select(
-                        e => e.Description
-                    ))
+                    string.Join(", ",
+                        result.Errors.Select(e => e.Description))
                 );
             }
         }
     }
 
-    // Admin account settings from environment variables / configuration
-    var adminUserName = builder.Configuration[
-        "AdminAccount:UserName"
-    ] ?? throw new InvalidOperationException(
-        "Admin username is missing."
-    );
+    var adminUserName =
+        builder.Configuration["AdminAccount:UserName"]
+        ?? throw new InvalidOperationException(
+            "Admin username is missing."
+        );
 
-    var adminEmail = builder.Configuration[
-        "AdminAccount:Email"
-    ] ?? throw new InvalidOperationException(
-        "Admin email is missing."
-    );
+    var adminEmail =
+        builder.Configuration["AdminAccount:Email"]
+        ?? throw new InvalidOperationException(
+            "Admin email is missing."
+        );
 
-    var adminPassword = builder.Configuration[
-        "AdminAccount:Password"
-    ] ?? throw new InvalidOperationException(
-        "Admin password is missing."
-    );
+    var adminPassword =
+        builder.Configuration["AdminAccount:Password"]
+        ?? throw new InvalidOperationException(
+            "Admin password is missing."
+        );
 
-    var adminUser = await userManager.FindByEmailAsync(adminEmail);
+    var adminUser =
+        await userManager.FindByEmailAsync(adminEmail);
 
     if (adminUser == null)
     {
@@ -238,9 +248,8 @@ using (var scope = app.Services.CreateScope())
         {
             throw new InvalidOperationException(
                 "Admin account creation failed: " +
-                string.Join(", ", createResult.Errors.Select(
-                    e => e.Description
-                ))
+                string.Join(", ",
+                    createResult.Errors.Select(e => e.Description))
             );
         }
     }
@@ -256,15 +265,14 @@ using (var scope = app.Services.CreateScope())
         {
             throw new InvalidOperationException(
                 "Could not assign Admin role: " +
-                string.Join(", ", roleResult.Errors.Select(
-                    e => e.Description
-                ))
+                string.Join(", ",
+                    roleResult.Errors.Select(e => e.Description))
             );
         }
     }
 }
 
-// Seed basic shop data
+// SHOP DATA SEEDING
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider
@@ -305,51 +313,54 @@ using (var scope = app.Services.CreateScope())
     await db.SaveChangesAsync();
 }
 
-// Swagger
-if (app.Environment.IsDevelopment())
+// HTTP PIPELINE
+if (!isDevelopment)
+{
+    app.UseHttpsRedirection();
+}
+else
+{
+    app.UseCors("Frontend");
+}
+
+// SWAGGER
+if (isDevelopment)
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-// HTTPS
-if (!app.Environment.IsDevelopment())
-{
-    app.UseHttpsRedirection();
-}
+// VUE FRONTEND STATIC FILES
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
-// CORS
-app.UseCors("Frontend");
-
-// Uploaded product images: /uploads/products/...
+// UPLOADED PRODUCT IMAGES
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(uploadRoot),
     RequestPath = "/uploads"
 });
 
-// Vue frontend static files
-app.UseDefaultFiles();
-app.UseStaticFiles();
-
-// Authentication and authorization
+// AUTHENTICATION AND AUTHORIZATION
 app.UseAuthentication();
 app.UseAuthorization();
 
-// API controllers
+// API CONTROLLERS
 app.MapControllers();
 
-// Vue Router fallback
+// VUE ROUTER FALLBACK
 app.MapFallback(async context =>
 {
-    var path = context.Request.Path;
+    var path = context.Request.Path.Value ?? "";
 
-    if (path.StartsWithSegments("/api") ||
-        path.StartsWithSegments("/uploads"))
+    if (path.StartsWith(
+            "/api",
+            StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWith(
+            "/uploads",
+            StringComparison.OrdinalIgnoreCase))
     {
-        context.Response.StatusCode =
-            StatusCodes.Status404NotFound;
-
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
         return;
     }
 
@@ -358,17 +369,18 @@ app.MapFallback(async context =>
         "index.html"
     );
 
-    if (!File.Exists(indexPath))
+    if (File.Exists(indexPath))
     {
-        context.Response.StatusCode =
-            StatusCodes.Status404NotFound;
-
-        return;
+        context.Response.ContentType = "text/html; charset=utf-8";
+        await context.Response.SendFileAsync(indexPath);
     }
-
-    context.Response.ContentType = "text/html; charset=utf-8";
-
-    await context.Response.SendFileAsync(indexPath);
+    else
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        await context.Response.WriteAsync(
+            "MODELZONE frontend is not deployed yet."
+        );
+    }
 });
 
 app.Run();
