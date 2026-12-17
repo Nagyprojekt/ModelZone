@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="MODELZONE.Application/MODELZONE.Application.csproj" />
+  <Project Path="MODELZONE.Domain/MODELZONE.Domain.csproj" />
+  <Project Path="MODELZONE.Infrastructure/MODELZONE.Infrastructure.csproj" />
+  <Project Path="MODELZONE/MODELZONE.API.csproj" />
+</Solution>

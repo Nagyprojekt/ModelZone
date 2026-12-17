@@ -1,0 +1,31 @@
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.cache
+
+# .NET
+**/bin/
+**/obj/
+**/secrets.json
+**/appsettings.Development.json
+**/appsettings.Production.json
+
+# Frontend
+**/node_modules/
+**/dist/
+**/.vite/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Publish secrets
+*.publishsettings
+*.pubxml.user
+
+# Operating system
+.DS_Store
+Thumbs.db
