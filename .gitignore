@@ -18,9 +18,9 @@
 **/.vite/
 
 # Environment variables
-.env
 .env.*
 !.env.example
+!.env.production
 
 # Publish secrets
 *.publishsettings
