@@ -1,0 +1,100 @@
+<UserControl x:Class="LegoMakettApp.Views.CustomersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+
+    <Grid Margin="28,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="Vásárlók és Gyűjtők" Style="{StaticResource PageTitleStyle}"/>
+                <TextBlock Text="Visszatérő építők, makettező klubtagok és vásárlói előzmények" Style="{StaticResource PageSubtitleStyle}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Content="+ Új vásárló (új ablak)" Style="{StaticResource PrimaryButtonStyle}" Click="NewCustomer_Click" Margin="0,0,8,0"/>
+                <Button Content="Szerkesztés" Style="{StaticResource SecondaryButtonStyle}" Click="EditCustomer_Click" Margin="0,0,8,0"/>
+                <Button Content="Törlés" Style="{StaticResource SecondaryButtonStyle}" Foreground="#B91C1C" Click="DeleteCustomer_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Összesítő csík -->
+        <Grid Grid.Row="1" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="18">
+                <StackPanel>
+                    <TextBlock Text="Regisztrált vásárlók" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="CustomersTotalCountText" Text="0 fő" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Padding="18">
+                <StackPanel>
+                    <TextBlock Text="VIP Építők" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="CustomersVipCountText" Text="0 fő" FontSize="24" FontWeight="Bold" Foreground="#C97A16" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="4" Style="{StaticResource CardBorderStyle}" Padding="18">
+                <StackPanel>
+                    <TextBlock Text="Összesített gyűjtői forgalom" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="CustomersTotalSpentText" Text="0 Ft" FontSize="24" FontWeight="Bold" Foreground="{StaticResource MakettGreenBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="2" Margin="0,0,0,14">
+            <TextBox x:Name="CustomersSearchBox"
+                     Width="310"
+                     HorizontalAlignment="Left"
+                     Style="{StaticResource SearchBoxStyle}"
+                     ToolTip="Keresés névre, városra vagy kedvenc témára..."
+                     TextChanged="CustomersSearchBox_TextChanged"/>
+        </Grid>
+
+        <Border Grid.Row="3" Style="{StaticResource CardBorderStyle}" ClipToBounds="True">
+            <DataGrid x:Name="CustomersDataGrid" Style="{StaticResource ModernDataGridStyle}" RowHeight="58">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Vásárló" Width="1.6*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Width="34" Height="34" CornerRadius="17" Background="#1D63B8" Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding Initials}" Foreground="White" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5"/>
+                                        <TextBlock Text="{Binding Email}" FontSize="11.5" Foreground="#64748B"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Város" Binding="{Binding City, Mode=OneWay}" Width="115"/>
+                    <DataGridTextColumn Header="Kedvenc téma" Binding="{Binding FavoriteTheme, Mode=OneWay}" Width="1.3*"/>
+                    <DataGridTemplateColumn Header="Szint" Width="120">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Background="{Binding TierBg}" CornerRadius="10" Padding="10,4" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding Tier}" Foreground="{Binding TierFg}" FontSize="12" FontWeight="SemiBold"/>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Rendelések" Binding="{Binding OrderCount, Mode=OneWay}" Width="95" FontWeight="SemiBold"/>
+                    <DataGridTextColumn Header="Összes költés" Binding="{Binding FormattedSpent, Mode=OneWay}" Width="125" FontWeight="Bold"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

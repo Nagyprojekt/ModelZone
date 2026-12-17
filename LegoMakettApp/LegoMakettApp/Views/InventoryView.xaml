@@ -1,0 +1,106 @@
+<UserControl x:Class="LegoMakettApp.Views.InventoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+
+    <Grid Margin="28,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="Raktárkészlet" Style="{StaticResource PageTitleStyle}"/>
+                <TextBlock Text="Készletszintek követése és gyors darabszám-módosítás (PUT /api/products/{sku})" Style="{StaticResource PageSubtitleStyle}"/>
+            </StackPanel>
+
+            <CheckBox x:Name="LowStockOnlyCheck"
+                      Content="Csak alacsony készletű termékek mutatása"
+                      HorizontalAlignment="Right"
+                      VerticalAlignment="Center"
+                      FontSize="13"
+                      FontWeight="SemiBold"
+                      Foreground="{StaticResource TextPrimaryBrush}"
+                      Checked="LowStockOnlyCheck_Changed"
+                      Unchecked="LowStockOnlyCheck_Changed"/>
+        </Grid>
+
+        <Border Grid.Row="1"
+                Background="#FEF3C7"
+                BorderBrush="#FCD34D"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="16,12"
+                Margin="0,0,0,16">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="10" Height="10" CornerRadius="5" Background="{StaticResource LegoRedBrush}" Margin="0,0,10,0"/>
+                    <TextBlock x:Name="InventoryAlertBannerText"
+                               Text="Készlet ellenőrzése..."
+                               Foreground="#78350F"
+                               FontSize="13.5"
+                               FontWeight="SemiBold"/>
+                </StackPanel>
+                <TextBlock x:Name="InventorySummaryUnitsText"
+                           Text="Összesen 0 db raktáron"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center"
+                           Foreground="#92400E"
+                           FontWeight="Bold"
+                           FontSize="13"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" ClipToBounds="True">
+            <DataGrid x:Name="InventoryDataGrid" Style="{StaticResource ModernDataGridStyle}" RowHeight="54">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Cikkszám" Binding="{Binding Sku, Mode=OneWay}" Width="95" FontWeight="SemiBold"/>
+                    <DataGridTextColumn Header="Termék neve" Binding="{Binding Name, Mode=OneWay}" Width="1.7*"/>
+                    <DataGridTemplateColumn Header="Kategória" Width="105">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Background="{Binding CategoryBadgeBg}" CornerRadius="6" Padding="8,3" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding Category}" Foreground="{Binding CategoryBadgeFg}" FontSize="11.5" FontWeight="Bold"/>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Készletszint" Width="170">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <ProgressBar Value="{Binding StockProgress, Mode=OneWay}"
+                                             Maximum="100"
+                                             Height="8"
+                                             Foreground="{Binding AccentHex}"
+                                             Background="#E2E8F0"
+                                             BorderThickness="0"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Állapot" Width="145">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Background="{Binding StockBadgeBg}" CornerRadius="10" Padding="10,4" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding StockStatus}" Foreground="{Binding StockBadgeFg}" FontSize="12" FontWeight="SemiBold"/>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Darabszám módosítás" Width="165">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="−" Style="{StaticResource MiniStepButtonStyle}" Tag="{Binding}" Click="DecreaseStock_Click"/>
+                                    <TextBlock Text="{Binding AvailableStock}" Width="36" TextAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="14"/>
+                                    <Button Content="+" Style="{StaticResource MiniStepButtonStyle}" Tag="{Binding}" Click="IncreaseStock_Click"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,245 @@
+﻿<Window x:Class="LegoMakettApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LEGO &amp; Makett Műhely — Rendelés- és Készletkezelő"
+        Height="800"
+        Width="1280"
+        MinHeight="640"
+        MinWidth="980"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource CanvasBgBrush}">
+
+    <Window.Resources>
+        <Style x:Key="NavRadioStyle" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="GroupName" Value="MainNav"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="RootBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="4"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="ActiveIndicator"
+                                        Grid.Column="0"
+                                        Width="4"
+                                        Height="18"
+                                        CornerRadius="2"
+                                        Background="{StaticResource LegoYellowBrush}"
+                                        Visibility="Collapsed"
+                                        Margin="0,0,10,0"/>
+                                <ContentPresenter Grid.Column="1"
+                                                  Margin="8,0,0,0"
+                                                  VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RootBorder" Property="Background" Value="{StaticResource SidebarHoverBrush}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="RootBorder" Property="Background" Value="{StaticResource SidebarActiveBrush}"/>
+                                <Setter TargetName="ActiveIndicator" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ==================== BAL OLDALI MENÜ ==================== -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBgBrush}">
+            <Grid Margin="18,22,18,18">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Márka / LEGO Brick Logó fejléc -->
+                <Border Grid.Row="0"
+                        Background="#1C2A44"
+                        CornerRadius="12"
+                        Padding="14"
+                        Margin="0,0,0,22"
+                        BorderBrush="#2C3E61"
+                        BorderThickness="1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Width="42" Height="42" Margin="0,0,12,0">
+                            <Border Background="{StaticResource LegoRedBrush}" CornerRadius="8" Margin="0,5,0,0">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="Black" BlurRadius="6" ShadowDepth="2" Opacity="0.25"/>
+                                </Border.Effect>
+                            </Border>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,1,0,0">
+                                <Border Width="12" Height="6" CornerRadius="2,2,0,0" Background="#F24C4C" Margin="0,0,6,0"/>
+                                <Border Width="12" Height="6" CornerRadius="2,2,0,0" Background="#F24C4C"/>
+                            </StackPanel>
+                            <Border Width="14" Height="14" CornerRadius="3" Background="{StaticResource LegoYellowBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,5,0,0"/>
+                        </Grid>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="LEGO &amp; MAKETT" Foreground="White" FontSize="15.5" FontWeight="Bold"/>
+                            <TextBlock Text="Rendelés- és Készletműhely" Foreground="#94A3B8" FontSize="11" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Navigációs gombok -->
+                <StackPanel Grid.Row="1">
+                    <TextBlock Text="MŰHELY MENÜ" Foreground="#64748B" FontSize="11" FontWeight="Bold" Margin="12,0,0,8"/>
+
+                    <RadioButton x:Name="NavDashboard" Style="{StaticResource NavRadioStyle}" IsChecked="True" Checked="NavDashboard_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M3,13H11V3H3V13ZM3,21H11V15H3V21ZM13,21H21V11H13V21ZM13,3V9H21V3H13Z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                  Width="16" Height="16" Stretch="Uniform" Margin="0,0,12,0"/>
+                            <TextBlock Text="Áttekintés" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavOrders" Style="{StaticResource NavRadioStyle}" Checked="NavOrders_Checked">
+                        <Grid Width="168">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="M19,3H14.82C14.4,1.84 13.3,1 12,1C10.7,1 9.6,1.84 9.18,3H5C3.9,3 3,3.9 3,5V19C3,20.1 3.9,21 5,21H19C20.1,21 21,20.1 21,19V5C21,3.9 20.1,3 19,3ZM12,3C12.55,3 13,3.45 13,4C13,4.55 12.55,5 12,5C11.45,5 11,4.55 11,4C11,3.45 11.45,3 12,3ZM7,7H17V9H7V7ZM7,11H17V13H7V11ZM7,15H14V17H7V15Z"
+                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      Width="16" Height="16" Stretch="Uniform" Margin="0,0,12,0"/>
+                                <TextBlock Text="Rendelések" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Border HorizontalAlignment="Right" Background="{StaticResource TechnicBlueBrush}" CornerRadius="9" Padding="7,2">
+                                <TextBlock x:Name="SidebarOrderBadge" Text="0" Foreground="White" FontSize="11" FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavProducts" Style="{StaticResource NavRadioStyle}" Checked="NavProducts_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M21,16.5C21,16.88 20.79,17.21 20.47,17.38L12.57,21.82C12.41,21.94 12.21,22 12,22C11.79,22 11.59,21.94 11.43,21.82L3.53,17.38C3.21,17.21 3,16.88 3,16.5V7.5C3,7.12 3.21,6.79 3.53,6.62L11.43,2.18C11.59,2.06 11.79,2 12,2C12.21,2 12.41,2.06 12.57,2.18L20.47,6.62C20.79,6.79 21,7.12 21,7.5V16.5ZM12,4.15L6.04,7.5L12,10.85L17.96,7.5L12,4.15ZM5,15.91L11,19.29V12.58L5,9.21V15.91ZM19,15.91V9.21L13,12.58V19.29L19,15.91Z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                  Width="16" Height="16" Stretch="Uniform" Margin="0,0,12,0"/>
+                            <TextBlock Text="Termékek" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavCustomers" Style="{StaticResource NavRadioStyle}" Checked="NavCustomers_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M16,11C17.66,11 18.99,9.66 18.99,8C18.99,6.34 17.66,5 16,5C14.34,5 13,6.34 13,8C13,9.66 14.34,11 16,11ZM8,11C9.66,11 10.99,9.66 10.99,8C10.99,6.34 9.66,5 8,5C6.34,5 5,6.34 5,8C5,9.66 6.34,11 8,11ZM8,13C5.67,13 1,14.17 1,16.5V19H15V16.5C15,14.17 10.33,13 8,13ZM16,13C15.71,13 15.38,13.02 15.03,13.05C16.19,13.89 17,15.02 17,16.5V19H23V16.5C23,14.17 18.33,13 16,13Z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                  Width="16" Height="16" Stretch="Uniform" Margin="0,0,12,0"/>
+                            <TextBlock Text="Vásárlók" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavInventory" Style="{StaticResource NavRadioStyle}" Checked="NavInventory_Checked">
+                        <Grid Width="168">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="M20,2H4C3,2 2,2.9 2,4V7.01C2,7.73 2.43,8.35 3,8.7V20C3,21.1 4.1,22 5,22H19C19.9,22 21,21.1 21,20V8.7C21.57,8.35 22,7.73 22,7.01V4C22,2.9 21,2 20,2ZM15,14H9V12H15V14ZM20,7H4V4H20V7Z"
+                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      Width="16" Height="16" Stretch="Uniform" Margin="0,0,12,0"/>
+                                <TextBlock Text="Készlet" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Border x:Name="LowStockBadgeBorder" HorizontalAlignment="Right" Background="{StaticResource LegoRedBrush}" CornerRadius="9" Padding="7,2">
+                                <TextBlock x:Name="SidebarLowStockBadge" Text="0" Foreground="White" FontSize="11" FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
+                    </RadioButton>
+                </StackPanel>
+
+                <!-- Alsó műhely & backend kártya -->
+                <Border Grid.Row="2" Background="#1A2840" CornerRadius="12" Padding="14" BorderBrush="#293B5C" BorderThickness="1">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Ellipse Width="10" Height="10" Fill="{StaticResource LegoRedBrush}" Margin="0,0,6,0"/>
+                            <Ellipse Width="10" Height="10" Fill="{StaticResource LegoYellowBrush}" Margin="0,0,6,0"/>
+                            <Ellipse Width="10" Height="10" Fill="{StaticResource TechnicBlueBrush}" Margin="0,0,6,0"/>
+                            <Ellipse Width="10" Height="10" Fill="{StaticResource MakettGreenBrush}"/>
+                        </StackPanel>
+                        <TextBlock Text="Műhely &amp; Raktár aktív" Foreground="White" FontSize="12.5" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="SidebarBackendModeText" Text="Mód: Helyi mintaadat" Foreground="#94A3B8" FontSize="11.5" Margin="0,3,0,0"/>
+                        <TextBlock x:Name="SidebarDateText" Text="2026.12.10." Foreground="#64748B" FontSize="11" Margin="0,4,0,10"/>
+                        <Button x:Name="BackendSettingsButton"
+                                Content="Backend beállítások"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Background="#253859"
+                                Foreground="White"
+                                BorderBrush="#3C5480"
+                                Padding="10,6"
+                                FontSize="12"
+                                Click="OpenBackendSettings_Click"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ==================== JOBB OLDALI TARTALOM ==================== -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="64"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Felső sáv -->
+            <Border Grid.Row="0" Background="White" BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,0,0,1" Padding="28,0">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border x:Name="ConnectionModePill" Background="#FEF3C7" CornerRadius="6" Padding="8,4" Margin="0,0,12,0" Cursor="Hand" MouseLeftButtonUp="ConnectionModePill_Click">
+                            <TextBlock x:Name="ConnectionModePillText" Text="OFFLINE MINTA" Foreground="#92400E" FontSize="11" FontWeight="Bold"/>
+                        </Border>
+                        <TextBlock x:Name="TopBreadcrumbText" Text="Áttekintés — Napi műhely összesítő" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13.5" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBlock x:Name="CurrentUserText"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="12"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,12,0"/>
+                        <Button Content="Frissítés (GET)" Style="{StaticResource SecondaryButtonStyle}" Click="RefreshAll_Click" Margin="0,0,10,0"/>
+                        <Button x:Name="UserManagementButton"
+                                Content="Felhasználók"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Click="OpenUserManagement_Click"
+                                Margin="0,0,8,0"/>
+                        <Button x:Name="QuickNewOrderButton"
+                                Content="+ Új rendelés"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Click="QuickNewOrder_Click"
+                                Margin="0,0,8,0"/>
+                        <Button Content="Kijelentkezés"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Click="Logout_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Dinamikus nézetkonténer (Views/*) -->
+            <ContentControl x:Name="MainContentHost" Grid.Row="1"/>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="LegoMakettApp.Tests/LegoMakettApp.Tests.csproj" />
+  <Project Path="LegoMakettApp/LegoMakettApp.csproj" />
+</Solution>
