@@ -37,4 +37,7 @@ const featuredCategories = computed(() => categories.value.filter(category => ca
       </div>
     </section>
   </div>
+  <div class="deployment-test">
+  ModelZone – frissítési teszt sikeres!
+</div>
 </template>
