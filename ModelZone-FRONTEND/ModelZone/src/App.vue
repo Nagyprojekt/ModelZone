@@ -53,7 +53,7 @@ watch(isAdminArea, (inAdmin, wasInAdmin) => {
   <RouterView v-if="isAdminArea" />
   <div v-else class="app-shell">
     <header class="site-header">
-      <RouterLink to="/" class="brand" aria-label="MODELZONE főoldal"><span class="brand-mark">▦</span><span>MODEL<span>ZONE</span></span></RouterLink>
+      <RouterLink to="/" class="brand" aria-label="MODELZONE főoldal"><img src="/ModelZone Logo.png" alt="MODELZONE" class="brand-logo" /></RouterLink>
       <div class="search-wrap"><span class="search-icon">⌕</span><input v-model="search" placeholder="Keresés termékek között..." aria-label="Termékek keresése" /><div v-if="search" class="search-results"><RouterLink v-for="p in filteredProducts" :key="p.id" :to="`/termek/${p.id}`" @click="search = ''">{{ p.name }} <small>{{ money(p.price) }}</small></RouterLink><p v-if="!filteredProducts.length">Nincs találat.</p></div></div>
       <nav class="header-actions">
         <RouterLink to="/kedvencek" class="icon-link" aria-label="Kedvencek" title="Kedvencek"><i class="bi bi-heart" aria-hidden="true"></i></RouterLink>
